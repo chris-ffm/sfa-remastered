@@ -1,0 +1,107 @@
+<rml>
+<head><title>SFA Remastered</title><style>@RCSS@</style></head>
+<body data-model="launcher">
+<img id="sky" src="stars"/>
+<div id="page">
+  <img id="icon" src="icon"/>
+  <h1>SFA Remastered</h1>
+  <p id="tagline">Version @VERSION@ · Free, non-commercial fan project</p>
+  <button id="models" data-event-click="show_models">Ship models</button>
+  <button id="about" data-event-click="info = true">About and licenses</button>
+
+  <div class="card" id="data">
+    <h2>Game data</h2>
+    <div class="segment" id="source"><button data-class-on="!gog" data-event-click="gog = false">ISO</button><button data-class-on="gog" data-event-click="gog = true">GOG</button></div>
+    <button class="small" id="open_data" data-event-click="data_folder">Open folder</button>
+    <button class="small" id="remove_data" data-class-off="!has_data || importing" data-event-click="remove = has_data &amp;&amp; !importing">Delete data …</button>
+    <div class="row disc" data-for="d, i : discs" data-class-first="i == 0" data-class-hidden="gog"><span class="name">CD {{i + 1}}</span><span class="what">{{d.what}}</span>
+      <span class="state"><span class="dot" data-class-ready="d.ready" data-class-optional="d.optional && !d.ready"/>{{d.ready ? 'Ready' : d.optional ? 'Optional' : 'Missing'}}</span></div>
+    <div id="gog" data-class-hidden="!gog">
+      <div class="row disc first"><span class="name">Game data, music</span><span class="state"><span class="dot" data-class-ready="gog_data"/>{{gog_data ? 'Ready' : 'Missing'}}</span></div>
+      <div class="row disc"><span class="name">Films and voices</span><span class="state"><span class="dot" data-class-ready="gog_films"/>{{gog_films ? 'Ready' : 'Missing'}}</span></div>
+      <div class="row disc"><span class="name">Folder</span><span id="gog_folder">{{gog_folder == '' ? 'Not chosen' : gog_folder}}</span></div>
+      <p>The films are read from the installation folder, so keep the game installed. Only about 130 MB are copied.</p>
+      <p>macOS and Linux: unpack the large BIN file of the installer first, for example with tar -xf (Linux: bsdtar), and choose that folder.</p>
+    </div>
+    <div id="pick" data-visible="!importing">
+      <button data-class-hidden="gog" data-event-click="pick_images">Choose CD images …</button><button data-class-hidden="!gog" data-event-click="pick_folder">Choose GOG folder …</button>
+    </div>
+    <div id="progress" data-visible="importing">
+      <span id="step">Copying game data … {{percent}} %</span>
+      <div id="bar"><div id="done" data-style-width="percent + '%'"/></div>
+      <button id="cancel" data-event-click="cancel">Cancel</button>
+    </div>
+    <p id="note" data-class-bad="bad">{{note}}</p>
+  </div>
+
+  <div class="card" id="settings">
+    <h2>Settings</h2>
+    <div class="row set first"><span class="label">Language</span><span class="warn" data-if="texts_missing">Game texts missing in this language</span>
+      <div class="pop"><select data-value="language"><option value="0">English</option><option value="1">Français</option><option value="2">Deutsch</option><option value="3">Italiano</option><option value="4">Español</option></select><span class="arrow">▼</span></div></div>
+    <div class="row set"><span class="label">Display</span>
+      <div class="segment"><button data-class-on="!fullscreen" data-event-click="fullscreen = false">Window</button><button data-class-on="fullscreen" data-event-click="fullscreen = true">Fullscreen</button></div></div>
+    <div class="row set" data-class-dim="fullscreen"><span class="label">Window size</span>
+      <div class="pop"><select data-value="window_size" data-attrif-disabled="fullscreen">@SIZES@</select><span class="arrow">▼</span></div></div>
+    <div class="row set"><span class="label">Imported ship models</span>
+      <div class="segment"><button data-class-on="!foreign" data-event-click="foreign = false">Off</button><button data-class-on="foreign" data-event-click="foreign = true">On</button></div></div>
+    <div class="row set"><span class="label">Volume</span><input type="range" min="0" max="100" step="1" data-value="volume"/></div>
+    <div class="row set">
+      <button class="check" data-class-on="skip_intro" data-event-click="skip_intro = !skip_intro"><span class="box">✓</span>Skip intro</button>
+      <button class="check second" data-class-on="debug" data-event-click="debug = !debug"><span class="box">✓</span>Debug window</button></div>
+  </div>
+
+  <p id="author">Author: chris-ffm · <a data-event-click="open('mailto:@MAIL@')">@MAIL@</a> · <a data-event-click="open('@PROJECT@')">GitHub project page</a></p>
+  <p id="copy">Contains no original data. You need your own copy of the game.</p>
+  <button id="quit" data-event-click="quit">Quit</button>
+  <button class="start" id="original" data-class-off="!ready || importing" data-event-click="start(false)">Play Original</button>
+  <button class="start" id="remaster" data-if="has_remaster" data-class-off="!ready || importing" data-event-click="start(true)">Play Remaster</button>
+</div>
+
+<div class="shade" data-if="info">
+  <div class="sheet">
+    <h2>About and licenses</h2><button class="close" data-event-click="info = false">Close</button>
+    <p class="text">SFA Remastered is an independent, free fan project with no connection to the rights holders of the original.</p><p class="text">Its own program code is licensed under GPL-3.0. All trademarks belong to their owners.</p>
+    <div class="part head"><span class="p1">Component</span><span class="p2">Rights holder</span><span class="p3">License</span><span class="p4">Link</span></div>
+    <div id="parts">@PARTS@</div>
+  </div>
+</div>
+
+<div class="shade" data-if="models">
+  <div class="sheet">
+    <h2>Ship models</h2><button class="close" data-event-click="models = false">Close</button>
+    <p class="text">The remaster can show ship models from mods for Star Trek: Bridge Commander. They are not included. Download the ones you like and import them here. In the game you assign them to the ships under SETTINGS, MODELS. Please respect the terms of the authors.</p>
+    <div class="mod head"><span class="m1">Ship</span><span class="m2">Mod</span><span class="m3">Authors</span><span class="m4">Link</span></div>
+    @MODELS@
+    <div data-if="can_import">
+      <p id="model_note" data-class-bad="model_bad">{{model_note}}</p>
+      <button id="model_folder" data-event-click="open_models">Open folder</button>
+      <button id="model_dir" data-class-off="model_busy" data-event-click="pick_model_folder">Import folder …</button>
+      <button id="model_zip" data-class-off="model_busy" data-event-click="pick_model_zip">Import ZIP …</button>
+    </div>
+  </div>
+</div>
+
+<div class="shade" data-if="remove">
+  <div id="confirm">
+    <h2>Delete the game data?</h2>
+    <p class="text">The copied game data is deleted from this folder:</p>
+    <p class="path">{{base}}</p>
+    <p class="text">Saved games, settings, imported ship models, your CD images and the GOG folder stay. To play again, choose the images or the folder once more.</p>
+    <button id="keep" data-event-click="remove = false">Cancel</button>
+    <button id="delete" data-event-click="data_remove">Delete</button>
+  </div>
+</div>
+
+<div class="shade" data-if="crash">
+  <div id="crash">
+    <h2>The game crashed last time</h2>
+    <p class="text" data-if="!sent">A report helps to fix the bug. “Send report” opens your mail program with the text below. You decide whether to send it, nothing is sent automatically.</p>
+    <p class="text" data-if="sent">Your mail program should be open now. If not, please write to @MAIL@ and attach the file crash-report.txt from the report folder.</p>
+    <div id="report">{{report}}</div>
+    <button id="folder" data-event-click="report_folder">Open report folder</button>
+    <button id="dismiss" data-event-click="report_close">{{sent ? 'Close' : 'Dismiss'}}</button>
+    <button id="send" data-event-click="report_send">Send report</button>
+  </div>
+</div>
+</body>
+</rml>

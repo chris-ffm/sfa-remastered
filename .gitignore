@@ -1,0 +1,19 @@
+# original game data: never in the repository
+/gamefiles/*
+!/gamefiles/README.md
+*.iso
+*.ISO
+
+# builds and packages
+/build/
+/Build/
+/releases/
+
+# local settings, saved games and notes
+/saves/
+/keys.cfg
+/docs/privat.md
+sfa.log*
+__pycache__/
+.DS_Store
+._*

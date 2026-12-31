@@ -1,0 +1,8 @@
+Final Frontier (Regular), 24 March 1993, by Allen R. Walden, Software Friends, Inc. (c) 1993
+
+The only licence statement is the note in the font file (name table, entry 0):
+"Another friendly font from Allen R. Walden. UNPROTECTED - Please distribute freely."
+Embedding is unrestricted according to the file (OS/2 fsType 0). Checked on 29 December 2026: DaFont, FontSpace and Abstract Fonts
+list it as "100% Free" or "Freeware", wfonts.com as "Free for Personal Use". No licence text of the author was found, and no explicit
+permission to modify it or to use it commercially.
+File unchanged; used only for the title of the main menu and the lines of the loading picture (Remaster/symbols/symbols.py).

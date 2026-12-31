@@ -1,0 +1,7 @@
+Montalban 2.00 (18 April 2016), Copyright (c) 2013-2016 Neale Davidson, Pixel Sagas, https://www.pixelsagas.com
+Modelled on the titles of Star Trek II. Eight styles, unchanged (only the file names are in lower case).
+
+Licence: SIL Open Font License 1.1 (OFL.txt from the package of the author, PS_Montalban.zip).
+Evidence, retrieved on 27 December 2026: https://www.pixelsagas.com/?page_id=8484 (licence page), https://www.pixelsagas.com/?page_id=3933
+(confirmation for all fonts). The archive at https://www.dafont.com/montalban.font contains the same font files, but still has
+the old note "Free for personal use"; the copyright line in the files is older than the change of licence too.

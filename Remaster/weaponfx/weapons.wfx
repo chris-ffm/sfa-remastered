@@ -1,0 +1,113 @@
+# Weapons for weaponfx. Measures in game units, times in seconds, colours as linear light (red green blue). All fields: README.md
+
+# Star Trek II: standing beam, dark coat, brighter hull, core
+weapon phaser
+  look beam
+  half 14
+  hold 0.70
+  fade 0.18
+  sound phaser
+  red_outer 0.75 0.008 0.008
+  red_shell 1 0.04 0.015
+  red_core 1 0.30 0.09
+
+# short pulses, without an own sound (the game keeps its own)
+weapon disruptor
+  look pulse
+  half 7
+
+# Bird of Prey in Star Trek III
+weapon disruptor-film
+  look bolt
+  half 22
+  sound disruptor
+
+weapon photon
+  look star
+  half 30
+  trail 110
+  sound photon
+
+# Star Trek II: embers with jumping rays
+weapon photon-film
+  look photon
+  half 62
+  sound photon
+  red_outer 1 0.018 0.008
+  red_shell 1 0.055 0.015
+  red_core 1 0.36 0.12
+
+# original series: cloud of embers that grows in flight
+weapon plasma
+  look plasma
+  half_start 22
+  half 110
+  grow_seconds 1.8
+  sound plasma
+
+# D7 in Star Trek I: point of light in orange red embers, long straight wedges of rays
+weapon photon-st1
+  look flare
+  half 270
+  spin 210
+  sound photon-st1
+  color_outer 1 0.045 0.006
+  color_shell 1 0.16 0.02
+  color_core 1 0.62 0.20
+
+# Bird of Prey in Star Trek III: flashes, tail of fire, green spikes (color_outer spikes, color_shell tail, color_core flashes)
+weapon photon-st3
+  look storm
+  half 100
+  sound photon-st3
+  color_outer 0.02 1 0.06
+  color_shell 1 0.80 0.04
+  color_core 0.10 0.22 1
+
+# Bird of Prey in Star Trek VI: elongated body of embers in a deep red glow
+weapon photon-st6
+  look pod
+  half 95
+  spin 4
+  sound photon-st6
+  color_outer 1 0.008 0.003
+  color_shell 1 0.012 0.004
+  color_core 1 0.72 0.22
+
+# Gorn: strong blue beam, wreathed by lightning
+weapon phaser-gorn
+  look arc
+  half 40
+  hold 0.45
+  fade 0.15
+  color_outer 0.03 0.07 1
+  color_shell 0.12 0.30 1
+  color_core 0.38 0.52 1
+
+# Gorn: body of embers as in Star Trek VI, in blue
+weapon photon-gorn
+  look pod
+  half 100
+  spin 140
+  color_outer 0.012 0.05 1
+  color_shell 0.03 0.14 1
+  color_core 0.45 0.80 1
+
+# Venturi: green thread with wandering rings
+weapon phaser-venturi
+  look rings
+  half 15
+  hold 0.45
+  fade 0.20
+  color_outer 0.01 1 0.22
+  color_shell 0.04 1 0.42
+  color_core 0.55 1 0.78
+
+# Venturi: point of light with long rays as in Star Trek I, in green
+weapon photon-venturi
+  look flare
+  half 240
+  spin 210
+  color_outer 0.01 1 0.16
+  color_shell 0.05 1 0.38
+  color_core 0.55 1 0.72

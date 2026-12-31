@@ -1,0 +1,16 @@
+# Third party components: source for the info box of the launcher and THIRD_PARTY_NOTICES.md (tools/make_notices.py)
+# Name	Rights holder	Licence	Address	Licence text	Remark
+Star Trek: Starfleet Academy (1997)	Interplay Entertainment, Paramount	-			Original game and Star Trek trademark. Not included, no affiliation.
+SDL 3	Sam Lantinga	zlib	https://www.libsdl.org	sdl3.txt	Window, sound, input
+RmlUi 6.3	Michael R. P. Ragazzon, CodePoint, Shift Technology	MIT	https://github.com/mikke89/RmlUi	rmlui.txt	Launcher
+FreeType 2.13.3	David Turner, Robert Wilhelm, Werner Lemberg	FTL	https://freetype.org	freetype.txt	Launcher. Portions of this software are copyright © 2024 The FreeType Project (https://freetype.org). All rights reserved.
+Dear ImGui 1.91.9b	Omar Cornut	MIT	https://github.com/ocornut/imgui	imgui.txt	Debug window; includes stb_truetype by Sean Barrett (public domain or MIT)
+zlib	Jean-loup Gailly, Mark Adler	zlib	https://zlib.net	zlib.txt	Compression
+Inter	The Inter Project Authors	OFL 1.1	https://github.com/rsms/inter	inter.txt	Launcher font, reduced to Latin characters
+SFA Michroma Bold	The Michroma Project Authors	OFL 1.1	https://github.com/googlefonts/Michroma-font	sfa-michroma.txt	Remaster font and icon, modified version of Michroma
+Montalban	Neale Davidson, Pixel Sagas	OFL 1.1	https://www.pixelsagas.com	montalban.txt	Mission titles
+Final Frontier	Allen R. Walden, Software Friends	?	https://www.dafont.com/final-frontier.font		Title lettering (drawn as shapes). Note in the font file: "UNPROTECTED - Please distribute freely"
+Starfleet Headquarters emblem, 2285	Yaroze86, Memory Alpha	CC BY-SA 4.0	https://memory-alpha.fandom.com/wiki/Starfleet_Headquarters		Main menu emblem, modified. License: https://creativecommons.org/licenses/by-sa/4.0/
+Starfleet Academy logo	Yaroze86, Memory Alpha	CC BY-SA 4.0	https://memory-alpha.fandom.com/wiki/Starfleet_Academy		Academy badge, modified. License: https://creativecommons.org/licenses/by-sa/4.0/
+Klingon emblem, 2290s	Yaroze86, Memory Alpha	CC BY-SA 4.0	https://memory-alpha.fandom.com/wiki/Klingon_insignia		Emblem on the main viewer and in the library, modified. License: https://creativecommons.org/licenses/by-sa/4.0/
+Gorn Hegemony emblem	Yaroze86, Memory Alpha	CC BY-SA 3.0	https://memory-alpha.fandom.com/wiki/Gorn_Hegemony		Emblem on the main viewer and in the library, modified. License: https://creativecommons.org/licenses/by-sa/3.0/
