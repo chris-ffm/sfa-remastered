@@ -8,6 +8,7 @@
 #include "console_view.hpp"
 #include "backlight.hpp"
 #include "palette23.hpp"
+#include "engine/crash.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -568,7 +569,7 @@ void TextRenderer::draw(const engine::TextLayer& layer, const formats::Rgba& ram
             if (text.starts_with("MMX(tm)")) {   // version line of the main menu: version of the remaster behind it, right aligned as before, at most as wide as the field
                 const auto natural = [&] { double w = 0; for (const char c : text) w += font_->advance(static_cast<unsigned char>(c)); return w; };
                 const double before = natural();
-                text += "  SFA Remastered v" SFA_VERSION;
+                text += "  SFA Remastered v" + engine::release_version();
                 width = std::min(351.0, width * natural() / before);
                 x += r.width - width;
             }

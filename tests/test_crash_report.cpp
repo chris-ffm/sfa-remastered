@@ -1,4 +1,5 @@
 // Crash report (src/engine/crash_report): find the crash, remove personal data, limit the mail
+#include "engine/crash.hpp"
 #include "engine/crash_report.hpp"
 #include "test.hpp"
 
@@ -55,4 +56,12 @@ TEST("Crash report: mail stays below the length limit and breaks only at lines")
     CHECK(m.size() <= 1900 && m.size() > 1800);
     CHECK(m.rfind("mailto:x@y.z?subject=a%20b%26c&body=line%20%C3%A4%200%0D%0A", 0) == 0);
     CHECK(m.substr(m.size() - 6) == "%0D%0A");
+}
+
+TEST("Version for the player: only the tag, without v and build details") {
+    CHECK(release_version("v0.9.0-beta.2") == "0.9.0-beta.2");
+    CHECK(release_version("v0.9.0-beta.2-3-g1a2b3c4") == "0.9.0-beta.2");
+    CHECK(release_version("v1.0.0-12-gabcdef0-dirty") == "1.0.0");
+    CHECK(release_version("v1.0.0-dirty") == "1.0.0");
+    CHECK(release_version("unknown") == "unknown");
 }

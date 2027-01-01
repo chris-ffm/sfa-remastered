@@ -33,7 +33,6 @@ target_link_libraries(sfa_rmlui_backend PUBLIC RmlUi::Core SDL3::SDL3 PRIVATE ${
 
 add_library(sfa_launcher STATIC launcher.cpp)
 target_include_directories(sfa_launcher PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
-target_compile_definitions(sfa_launcher PRIVATE SFA_VERSION="${sfa_VERSION}")
 target_link_libraries(sfa_launcher PUBLIC sfa_engine sfa_setup PRIVATE sfa_rmlui_backend sfa_warnings)
 
 # embed the files into the program

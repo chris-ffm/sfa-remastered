@@ -6,8 +6,6 @@ target_include_directories(sfa_remaster PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} PRIVA
 target_include_directories(sfa_remaster SYSTEM PRIVATE ${imgui_SOURCE_DIR})   # stb_truetype
 target_link_libraries(sfa_remaster PUBLIC sfa_engine SDL3::SDL3 weaponfx PRIVATE sfa_warnings)
 
-target_compile_definitions(sfa_remaster PRIVATE SFA_VERSION="${sfa_VERSION}")   # version line of the main menu
-
 # embed the fonts into the program, so that they do not depend on the working folder
 foreach(SFA_FONT sfa-michroma/sfa-michroma-bold.ttf montalban/montalban-bold.otf)
     set(SFA_FONT_FILE ${CMAKE_CURRENT_SOURCE_DIR}/../fonts/${SFA_FONT})

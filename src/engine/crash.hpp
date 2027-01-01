@@ -21,6 +21,10 @@ bool prepare_log_file(const std::string& path, uint64_t max_bytes);
 // program version for the header line: version (git describe at build time), system, architecture
 std::string build_info();
 
+// Version as the player sees it: only the tag without "v", e.g. "0.9.0-beta.2" from "v0.9.0-beta.2-3-g1a2b3c4-dirty"
+std::string release_version(std::string describe);
+std::string release_version();   // of this program
+
 // Install the handler; empty log_path = stderr only. Calling it again replaces the target file.
 void install_crash_handler(const std::string& log_path);
 // write a line into the crash targets at once (log file and stderr), e.g. for exceptions that main catches

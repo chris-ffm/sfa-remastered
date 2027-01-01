@@ -8,6 +8,7 @@
 #include <ctime>
 #include <exception>
 #include <filesystem>
+#include <regex>
 #include <typeinfo>
 
 #ifndef _WIN32   // Windows: crash_windows.cpp
@@ -57,6 +58,13 @@ bool prepare_log_file(const std::string& path, uint64_t max_bytes) {
     if (fs::exists(p, ec) && fs::file_size(p, ec) > max_bytes) fs::rename(p, path + ".1", ec);
     return true;
 }
+
+std::string release_version(std::string describe) {
+    static const std::regex later("(-[0-9]+-g[0-9a-f]+)?(-dirty)?$");
+    describe = std::regex_replace(describe, later, "", std::regex_constants::format_first_only);
+    return describe.size() > 1 && describe[0] == 'v' ? describe.substr(1) : describe;
+}
+std::string release_version() { return release_version(SFA_VERSION); }
 
 std::string build_info() {
     std::string s = SFA_VERSION;

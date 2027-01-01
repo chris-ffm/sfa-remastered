@@ -1,5 +1,6 @@
 #include "launcher.hpp"
 
+#include "engine/crash.hpp"
 #include "engine/crash_report.hpp"
 #include "engine/language.hpp"
 #include "formats/image.hpp"
@@ -306,7 +307,7 @@ private:
         refresh();
         std::string rml = text_of(kRml);
         replace(rml, "@RCSS@", text_of(kRcss));
-        replace(rml, "@VERSION@", SFA_VERSION);
+        replace(rml, "@VERSION@", engine::release_version());
         replace(rml, "@PROJECT@", kProject);
         replace(rml, "@MAIL@", kMail);
         replace(rml, "@SIZES@", sizes());
