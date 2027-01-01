@@ -46,6 +46,7 @@ The structure of the engine and the detailed rules for the code are in [CLAUDE.m
 Players download finished packages from the releases page; nobody has to build the program to play it. `main` always has to build. A release is made by the maintainer:
 
 1. Run all tests with complete game data. GitHub cannot do that, because it has no game data.
-2. Set and push the tag, e.g. `v0.9.0-beta.2`. The version in the program and the file names come from it.
-3. GitHub builds the packages for the three systems and attaches them to a draft release: [builds/README.md](builds/README.md). `check_package.py` looks for original data only where `gamefiles/` is filled, so run it on the unpacked packages before publishing.
-4. Try out the packages, complete the release notes and publish the draft.
+2. Update `packaging/RELEASE_NOTES.md`; it becomes the text of the release.
+3. Set and push the tag, e.g. `v0.9.0-beta.2`. The version in the program and the file names come from it.
+4. GitHub builds the packages for the three systems and attaches them to a draft release: [builds/README.md](builds/README.md). `check_package.py` looks for original data only where `gamefiles/` is filled, so run it on the unpacked packages before publishing.
+5. Try out the packages and publish the draft.

@@ -55,6 +55,9 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ github.ref_name }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
           pattern: package-*
@@ -63,5 +66,5 @@ jobs:
       - name: Draft release
         run: |
           case "$TAG" in *-*) pre=--prerelease ;; *) pre= ;; esac
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --verify-tag $pre --title "SFA Remastered ${TAG#v}" --generate-notes
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --verify-tag $pre --title "SFA Remastered ${TAG#v}" --notes-file packaging/RELEASE_NOTES.md
           gh release upload "$TAG" SFA-Remastered-* SHA256SUMS --clobber
