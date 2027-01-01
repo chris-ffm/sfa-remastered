@@ -862,7 +862,7 @@ formats::Rgba Engine::render_cockpit(bool replay) const {
             using Shown = TextRun::Target;
             if (ch) { marker.reset(); k.target = -2; }   // afterwards the frame starts anew
             const bool fresh = k.target != sh.combat.target || now_ < k.last;
-            if (fresh) k = {sh.combat.target, now_, now_};
+            if (fresh) { TargetClock start; start.target = sh.combat.target; start.picked = start.last = now_; k = start; }   // not as a braced list: GCC 12 and 13 reject it
             if (marker) {
                 const double dt = double(now_ - k.last);
                 const auto go = [&](double& v, bool on, uint32_t up, uint32_t down) { v = std::clamp(v + (on ? dt / up : -dt / down), 0.0, 1.0); };

@@ -1,0 +1,67 @@
+# Builds the packages for Windows, Linux and macOS.
+# - By hand: Actions → Packages → Run workflow. The packages are attached to the run.
+# - By pushing a version tag (v…): they are also attached to a draft release, which the maintainer checks and publishes.
+# - Changes to the build scripts on main are tried out at once.
+name: Packages
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths: [".github/workflows/packages.yml", "builds/**", "!builds/**.md", "tools/mac-dmg.sh"]   # not applied to tags
+permissions:
+  contents: read
+jobs:
+  build:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: windows, runner: ubuntu-24.04 }   # cross-compiled
+          - { system: linux, runner: ubuntu-24.04 }     # in the container of builds/linux
+          - { system: macos, runner: macos-15 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the version comes from the tags
+          persist-credentials: false
+      - if: matrix.system == 'windows'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++-mingw-w64-x86-64-posix
+      - run: sh builds/${{ matrix.system }}/build.sh
+        env:
+          SFA_NO_CREATE_DMG: 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.system }}
+          path: releases/SFA-Remastered-*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: symbols-${{ matrix.system }}
+          path: releases/symbols/
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+      - run: sha256sum SFA-Remastered-* > SHA256SUMS && cat SHA256SUMS
+      - name: Draft release
+        run: |
+          case "$TAG" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --verify-tag $pre --title "SFA Remastered ${TAG#v}" --generate-notes
+          gh release upload "$TAG" SFA-Remastered-* SHA256SUMS --clobber
