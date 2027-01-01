@@ -267,3 +267,20 @@ TEST("Mission snapshot: true size of the space station is noted and restored onl
     snapshot::restore({journal.bytes}, restored, replay_dir.path);
     CHECK(restored.true_station_size());
 }
+
+TEST("Mission snapshot: the change from the bridge into the full screen HUD with Shift+F2/F3 is replayed (only with game data)") {
+    if (!std::filesystem::exists("gamefiles/cd1-data/SCRIPTS/M17X.INT")) SKIP("no game data");
+    snapshot::Workspace live_dir, replay_dir;
+    auto journal = snapshot::begin(live_dir.path, {}, "m17x.int", "", false);
+    Engine live("gamefiles/cd1-data"), restored("gamefiles/cd1-data");
+    live.start("m17x.int");
+    const auto key = [&](int code) { for (const bool down : {true, false}) { sfa::engine::InputEvent k; k.scancode = code; live.key_event(k, down); journal.event('K', {uint32_t(code), 0u, uint32_t(down << 4)}); } };
+    uint32_t t = 0;
+    const auto run = [&](uint32_t ms) { for (const uint32_t end = t + ms; t < end; t += 20) { live.update(t); journal.event('U', {t}); } };
+    run(300); key(44); run(500); key(41); run(4000);
+    CHECK(live.bridge_active() && !live.hud_active());
+    live.enter_hud(); journal.event('V');
+    CHECK(live.hud_active() && !live.bridge_active());
+    snapshot::restore({journal.bytes}, restored, replay_dir.path);
+    CHECK(restored.hud_active());
+}

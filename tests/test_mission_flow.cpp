@@ -13161,3 +13161,81 @@ TEST("Port addition space station: true height 5795 m, in every mission the dist
         }
     }
 }
+
+TEST("Port addition space station: switching in flight gives the same station as loading, in the original its size again (only with game data)") {
+    if (!std::filesystem::exists("gamefiles/cd1-data/SCRIPTS/M07X.INT")) SKIP("no game data");
+    const auto begin = [](Engine& e, uint32_t& t) {
+        e.start("m07x.int");
+        auto run = [&](uint32_t ms) { for (uint32_t end = t + ms; t < end; t += 20) e.update(t); };
+        run(300); e.key(44); run(500); e.key(57); run(2000);
+        for (size_t i = 0; i < e.debug_ship_count(); ++i) if (e.debug_ship(int(i))->def.id == "FSTA") return int(i);
+        return -1;
+    };
+    Engine small("gamefiles/cd1-data"), big("gamefiles/cd1-data"), e("gamefiles/cd1-data");
+    big.set_true_station_size(true);
+    uint32_t ts = 0, tb = 0, t = 0;
+    const int a = begin(small, ts), b = begin(big, tb), k = begin(e, t);
+    CHECK(a >= 0 && b >= 0 && k >= 0);
+    if (a < 0 || b < 0 || k < 0) return;
+    const auto same = [](const sfa::engine::ShipInst& x, const sfa::engine::ShipInst& y) {
+        const auto near = [](double p, double q) { return std::fabs(p - q) <= 1e-5 * std::max(1.0, std::fabs(q)); };
+        bool ok = near(x.radius, y.radius) && near(x.shield_radius, y.shield_radius) && near(x.grown, y.grown) && near(x.def.scale, y.def.scale) && near(x.model.point_scale, y.model.point_scale) &&
+                  x.lods.size() == y.lods.size() && x.model.points.size() == y.model.points.size() && x.combat.phaser_banks.size() == y.combat.phaser_banks.size();
+        for (size_t i = 0; ok && i < x.lods.size(); ++i) ok = near(x.lods[i].min_dist, y.lods[i].min_dist) && near(sfa::game::model_radius(x.lods[i].model), sfa::game::model_radius(y.lods[i].model));
+        for (size_t i = 0; ok && i < x.combat.phaser_banks.size(); ++i) for (size_t c = 0; c < 3; ++c) ok = ok && std::fabs(x.combat.phaser_banks[i].start[c] - y.combat.phaser_banks[i].start[c]) < .01;
+        return ok;
+    };
+    auto& s = *e.debug_ship(k);
+    CHECK(same(s, *small.debug_ship(a)));
+    e.debug_set_player_pos(s.flight.pos[0] + s.radius + 300, s.flight.pos[1], s.flight.pos[2]);   // close to the small hull = inside the large one
+    e.set_true_station_size(true);
+    CHECK(same(s, *big.debug_ship(b)));
+    const auto& p = *e.debug_player();
+    CHECK(std::hypot(p.flight.pos[0] - s.flight.pos[0], p.flight.pos[1] - s.flight.pos[1], p.flight.pos[2] - s.flight.pos[2]) >= s.radius + p.radius);
+    e.set_true_station_size(false);
+    CHECK(same(s, *small.debug_ship(a)) && s.grown == 0 && s.radius < 1000);   // from 1000 the radar of the original draws rings around an object
+}
+
+TEST("Lock of the target marking: in the targeting mode only while the view direction hits, otherwise only if a loaded bank covers the target (only with game data)") {
+    if (!std::filesystem::exists("gamefiles/cd1-data/SCRIPTS/M17X.INT")) SKIP("no game data");
+    Engine e("gamefiles/cd1-data");
+    e.start("m17x.int");
+    uint32_t t = 0;
+    auto run = [&](uint32_t ms) { for (uint32_t end = t + ms; t < end; t += 20) e.update(t); };
+    run(300); e.key(44); run(500); e.key(57); run(2000);
+    auto* p = e.debug_player();
+    int k = -1;
+    for (size_t i = 0; p && i < e.debug_ship_count(); ++i) if (auto* s = e.debug_ship(int(i)); s != p && s->system == p->system && s->combat.alive) { k = int(i); break; }
+    CHECK(p && k >= 0);
+    if (!p || k < 0) return;
+    CHECK(e.debug_request_alert(0)); run(6000);
+    auto* s = e.debug_ship(k);
+    const auto place = [&](double deg) {
+        const auto& f = p->flight;
+        const double a = deg * 3.14159265358979 / 180;
+        for (size_t c = 0; c < 3; ++c) s->flight.pos[c] = f.pos[c] + (f.rot[3 * c] * std::sin(a) + f.rot[3 * c + 2] * std::cos(a)) * 1500;
+        s->flight.vel = {0, 0, 0};
+        s->hist_pos[0] = s->hist_pos[1] = s->flight.pos;
+    };
+    p->cloak |= 0x10;
+    p->combat.target = k;
+    const auto locked = [&](bool photon) { return sfa::engine::EngineOps::weapon_locked(e, e.player(), photon) > 0; };
+    for (const double deg : {0.0, 8.0}) {
+        place(deg);
+        p->combat.aim_phaser = p->combat.aim_photon = false;
+        CHECK(locked(false) && locked(true));
+        p->combat.aim_phaser = p->combat.aim_photon = true;
+        CHECK(locked(false) == (deg == 0) && locked(true) == (deg == 0));
+    }
+    p->combat.aim_phaser = p->combat.aim_photon = false;
+    place(0);
+    auto& banks = p->combat.phaser_banks;
+    const auto covers = [&](const sfa::game::Bank& b) { return b.fore && std::acos(std::clamp(b.dir[2], -1.0, 1.0)) < b.arc; };
+    CHECK(std::any_of(banks.begin(), banks.end(), covers));
+    for (auto& b : banks) b.ready_ms = t + 5000.0;
+    CHECK(locked(false));   // everything charging: no shot possible, the lock stays
+    sfa::game::Bank aside = banks[0];
+    aside.dir = {1, 0, 0}; aside.ready_ms = 0; aside.fore = true; aside.destroyed = false;
+    banks[0] = aside;
+    CHECK(!locked(false));  // the next shot would come from this bank, past the target
+}

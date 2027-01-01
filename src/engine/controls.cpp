@@ -701,9 +701,13 @@ void Engine::log_held_actions() {
 }
 
 // ------------------------------------------------------------------ keyboard
-bool Engine::hud_active() const {
+bool Engine::hud_active() const { return keys_to_ship() && active_screen() == "fullview"; }
+bool Engine::bridge_active() const { return keys_to_ship() && active_screen() == "mainview"; }
+void Engine::enter_hud() { if (bridge_active()) select_screen("FullView"); }
+
+bool Engine::keys_to_ship() const {
     return space_view_ && !console_ && !menu_ && !nav_ && !help_page_ && station_ == Station::None && !chase_view_ && !dialog_.active && !credits_on_ &&
-           !key_waiter_ && !net_sync_waiter_ && !submenu_ && logbook_.cam < 0 && active_screen() == "fullview";
+           !key_waiter_ && !net_sync_waiter_ && !submenu_ && logbook_.cam < 0;
 }
 
 bool Engine::key_unused(const InputEvent& e) const {

@@ -82,9 +82,9 @@ Added by the port:
 |---|---|
 | Shift+F9 | original ↔ remastered view |
 | Shift+F10 | full screen |
-| Shift+F2 | camera move around the own ship (remastered full screen HUD and chase view) |
+| Shift+F2 | camera move around the own ship (remastered view; from the bridge it changes to the full screen HUD first) |
 | Shift+F4 | imported ↔ original ship models (remastered view) |
-| Shift+F3, Y (Z on English keyboards) | chase view, zoom to the target while held (remastered full screen HUD only) |
+| Shift+F3, Y (Z on English keyboards) | chase view (remastered view, also from the bridge), zoom to the target while held (remastered full screen HUD only) |
 | left / right mouse button | phasers / torpedoes in the full screen HUD |
 | Ctrl+F5, Ctrl+F9 | save and restore the state of the running mission |
 | Shift+F12 | console (`help` lists the commands) |

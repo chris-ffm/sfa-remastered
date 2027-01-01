@@ -239,6 +239,7 @@ inline uint32_t restore(Reader r, Engine& e, const fs::path& scratch,
             }
             e.set_phaser_mounts(std::move(all)); break;
         }
+        case 'V': e.enter_hud(); break;   // Shift+F2/F3 on the bridge
         case 'G': e.set_true_station_size(r.number() != 0); break;
         case 'R': {   // debug window: destroy/repair a resource
             int ship = int(r.number()); bool destroy = r.number() != 0;

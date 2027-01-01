@@ -60,3 +60,24 @@ TEST("Running lights next to CONFIRM: right the mirror image of left, as in the 
         for (size_t i = 0; i < std::min(left.size(), right.size()); ++i) CHECK(left[i].second == right[i].second && std::abs(left[i].first - right[i].first) <= 20);
     }
 }
+
+TEST("Mouse pointer: the sign of Starfleet turns the short way to the new direction, other pointers appear at once") {
+    using sfa::remaster::pointer_roll;
+    CHECK(pointer_roll("star1", 0) == 0 && pointer_roll("star1r", 0) == 90 && pointer_roll("default", 2) == -30);
+    CHECK(!pointer_roll("cross", 0) && !pointer_roll("sci", 0));
+    sfa::remaster::PointerTurn turn;
+    CHECK(turn.update(180, 1000) == 180);   // first picture without a turn
+    double last = 180;
+    bool even = true;
+    uint32_t t = 1000, done = 0;
+    for (; t < 1600; t += 16) {
+        const double now = *turn.update(-90, t);   // 180 → 270, not back over 0
+        const double at = now < 0 ? now + 360 : now;
+        even = even && at >= last - 1e-9 && at <= 270;
+        last = at;
+        if (!done && now == -90) done = t;
+    }
+    CHECK(even && done > 1100 && done < 1350);
+    CHECK(!turn.update({}, t));
+    CHECK(turn.update(0, t + 16) == 0);
+}

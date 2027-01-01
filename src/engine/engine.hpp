@@ -81,6 +81,7 @@ struct ShipInst {
     struct LodModel { std::string kind; float min_dist = 0.f; formats::Lwo model; };
     std::vector<LodModel> lods;  // levels of detail ship+0x3f4[i≥1] (ascending by min_dist, 0x5149dc)
     std::string object_dir;      // loadobject: objects/<dir> (object list 0x4683d0, not ship list); for the display only
+    double grow = 1;             // port addition set_true_station_size: factor of the model against the original
     double grown = 0;            // port addition set_true_station_size: by this factor radius is larger than in the original (0 = unchanged)
     double radius = 0;           // ship radius ship+0x3b0 (game::model_radius, collisions)
     game::Box box;               // box of the main body +0xe0/+0xec (0x57bea0, game::model_box), ship against ship
@@ -462,6 +463,8 @@ public:
     struct RadarZone { game::Vec3 pos{}; double radius = 0; bool inside = false; };
     void set_radar_zones(std::vector<RadarZone> zones) { radar_zones_ = std::move(zones); }
     bool take_fps_request() { return std::exchange(fps_request_, false); }   // console "fps": switch the frame rate in the window on or off
+    bool bridge_active() const;                               // the same on the bridge
+    void enter_hud();                                         // from there into the full screen HUD, as through the main viewer; the stored choice of action 24 stays
     bool hud_active() const;                                  // flight in the full screen HUD, keys go to the ship
     bool pointer_idle() const;                                // space picture without use for the mouse pointer: full screen HUD away from its edges, outside, chase and film cameras
     bool key_unused(const InputEvent& e) const;               // no action and no script key on this key
@@ -510,9 +513,10 @@ public:
     void set_phaser_mounts(std::map<std::string, game::MountSet> mounts) { phaser_mounts_ = std::move(mounts); ++phaser_mounts_revision_; }
     const std::map<std::string, game::MountSet>& phaser_mounts() const { return phaser_mounts_; }
     int phaser_mounts_revision() const { return phaser_mounts_revision_; }
-    // port addition, off by default: space station (directory FSTA) at its true height, scale of the Enterprise. Applies to stations loaded afterwards, not in the net game.
+    // port addition, off by default: space station (directory FSTA) at its true height, scale of the Enterprise; not in the net game. Stations already loaded change
+    // at once, ships that would be inside the hull move out of it.
     // script distances to the station then count from its hull (ShipInst::grown). Part of the game state (mission state, event "G").
-    void set_true_station_size(bool on) { true_station_size_ = on; }
+    void set_true_station_size(bool on);
     bool true_station_size() const { return true_station_size_; }
     int text_language() const { return port_language(); }    // language of the texts of the port
     std::optional<std::pair<int, int>> saved_display_option(const std::string& key) const {
@@ -1137,6 +1141,8 @@ private:
     // Would a shot of the player now be aimed at the target (otherwise it fires blindly straight ahead)? The same checks as fire_phasers/fire_photon without
     // reload time, effect and random; 0 no, 1 at the ship, 2 at the subtarget. Display only
     int weapon_locked(int ship, bool photon) const;
+    bool keys_to_ship() const;   // flight without menu, station, dialog or console
+    int aim_mode_locked(int ship, bool photon, const std::vector<bool>& online) const;   // the same for a shot along the view direction (targeting mode)
     void fire_phasers(int attacker, const game::Vec3* aim_at = nullptr);   // aim_at: aim point of the AI (0x4ffa30) instead of the target position
     void fire_photon(int attacker, const game::Vec3* aim_at = nullptr);
     void spawn_phaser(int ship, int bank, const std::optional<game::Vec3>& dir, const game::Bank* mount = nullptr);   // 0x46f4f0 (bank direction) / 0x46f560 (dir)

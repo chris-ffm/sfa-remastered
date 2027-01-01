@@ -272,6 +272,52 @@ int Engine::camera_index() {
     return int(ships_.size()) - 1;
 }
 
+namespace {
+// factor from the height of the station in the game to the true one
+double station_growth(const formats::Lwo& model, double scale) {
+    // 5795 m (Memory Alpha, Spacedock One); scale: Enterprise model 257 units long = 305 m
+    constexpr double kStationHeight = 5795.0 * 257.0 / 305.0;
+    float lo = model.points[0][1], hi = lo;
+    for (const auto& p : model.points) { lo = std::min(lo, p[1]); hi = std::max(hi, p[1]); }
+    return kStationHeight / (double(hi - lo) * scale);
+}
+}
+
+void Engine::set_true_station_size(bool on) {
+    if (on == true_station_size_) return;
+    true_station_size_ = on;
+    if (net_game_.active()) return;
+    for (ShipInst& s : ships_) {
+        if (s.def.id != "FSTA" || s.model.points.empty() || (s.grow != 1) == on || s.model.point_scale != float(s.def.scale)) continue;   // the last: viewer, without scale
+        const double k = on ? station_growth(s.model, 1) : 1 / s.grow;
+        const auto scale = [k](formats::Lwo& m) { game::scale_model(m, float(k)); };
+        s.def.scale *= k;
+        scale(s.model);
+        s.model.point_scale = float(s.def.scale);
+        for (auto& l : s.lods) { scale(l.model); l.model.point_scale = float(s.def.scale); l.min_dist = float(l.min_dist * k); }
+        if (s.whole) { auto whole = *s.whole; scale(whole); whole.point_scale = float(s.def.scale); s.whole = std::make_shared<const formats::Lwo>(std::move(whole)); }
+        scale(s.shield_model);
+        s.shield_radius *= k;
+        for (auto* banks : {&s.combat.phaser_banks, &s.combat.photon_banks}) for (auto& b : *banks) for (auto& c : b.start) c *= k;
+        for (auto& c : s.combat.tractor_start) c *= k;
+        s.radius = game::model_radius(s.model);
+        s.box = game::model_box(s.model);
+        s.grow = on ? k : 1;
+        s.grown = on ? s.radius * (1 - 1 / k) : 0;
+    }
+    if (!on) return;
+    for (size_t i = 0; i < ships_.size(); ++i) {
+        ShipInst& o = ships_[i];
+        if (o.deleted || o.camera || o.body_radius > 0) continue;
+        const game::Vec3 p = clear_of_station(int(i), o.system, o.flight.pos);
+        for (size_t k = 0; k < 3; ++k) {
+            const double d = p[k] - o.flight.pos[k];
+            o.flight.pos[k] = p[k];
+            for (auto& h : o.hist_pos) h[k] += d;   // no speed out of the move
+        }
+    }
+}
+
 int Engine::load_ship(const std::string& type_name, bool apply_scale) {
     index_ships();
     auto it = shipdef_files_.find(lower(type_name));
@@ -293,12 +339,8 @@ int Engine::load_ship(const std::string& type_name, bool apply_scale) {
     // 0x514cd0: scale the model with Scale of the .SHP (+0x3a8) if ≠ 0 and ≠ 1 (0x514cd5); radius +0x3b0 then from the scaled model
     double grow = 1;
     if (true_station_size_ && apply_scale && id == "FSTA" && !net_game_.active() && !s.model.points.empty()) {   // port addition: true height
-        // 5795 m (Memory Alpha, Spacedock One); scale: Enterprise model 257 units long = 305 m
-        constexpr double kStationHeight = 5795.0 * 257.0 / 305.0;
-        float lo = s.model.points[0][1], hi = lo;
-        for (const auto& p : s.model.points) { lo = std::min(lo, p[1]); hi = std::max(hi, p[1]); }
         const double own = s.def.scale != 0 ? s.def.scale : 1.0;
-        grow = kStationHeight / (double(hi - lo) * own);
+        grow = station_growth(s.model, own);
         s.def.scale = own * grow;
     }
     const float scale = float(s.def.scale);
@@ -310,7 +352,7 @@ int Engine::load_ship(const std::string& type_name, bool apply_scale) {
         s.lods.push_back({ranges[i].kind, float(ranges[i].value * grow), std::move(lm)});
     }
     s.radius = game::model_radius(s.model);   // ship+0x3b0 (0x51337f)
-    if (grow != 1) s.grown = s.radius * (1 - 1 / grow);
+    if (grow != 1) { s.grow = grow; s.grown = s.radius * (1 - 1 / grow); }
     s.box = game::model_box(s.model);
     s.combat = game::initial_combat(s.def, s.model);
     s.power = game::build_power_net(s.def);

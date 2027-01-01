@@ -72,6 +72,15 @@ VectorGraphic impulse_display(const engine::TextRun::Impulse& impulse, const std
 // phase: position in the cycle of an FLC widget or fill level of a bar, 0 to 1
 VectorGraphic vector_graphic(const std::string& name, int w, int h, formats::Rgb color, uint32_t ms, double phase, Touch touch = {});
 // mouse pointer (Engine::external_pointer), origin = hotspot
-VectorGraphic pointer_graphic(const std::string& name, int frame);
+VectorGraphic pointer_graphic(const std::string& name, int frame, std::optional<double> roll = {});   // roll instead of pointer_roll
+std::optional<double> pointer_roll(const std::string& name, int frame);   // direction of the sign of Starfleet in degrees, empty = another pointer
+// turns the sign the short way to a new direction instead of jumping
+class PointerTurn {
+public:
+    std::optional<double> update(std::optional<double> target, uint32_t ms);
+private:
+    std::optional<double> at_;
+    uint32_t last_ = 0;
+};
 
 } // namespace sfa::remaster

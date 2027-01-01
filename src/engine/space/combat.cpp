@@ -1286,6 +1286,31 @@ std::optional<game::Vec3> Engine::weapon_lead_point(const ShipInst& sh, const Sh
     return aim_lead_for_bank(sh, bi, tg, photon).point;
 }
 
+namespace { constexpr double kAnyCharge = 1e299; }   // loading time does not count, only "never loads" (1e300)
+
+int Engine::aim_mode_locked(int a, bool photon, const std::vector<bool>& online) const {
+    const ShipInst& me = ships_[size_t(a)];
+    const ShipInst& tg = ships_[size_t(me.combat.target)];
+    const auto& banks = photon ? me.combat.photon_banks : me.combat.phaser_banks;
+    int bi = game::first_ready_bank(banks, double(now_), true, online);
+    if (bi < 0) bi = game::first_ready_bank(banks, kAnyCharge, true, online);
+    if (bi < 0) return 0;
+    const auto& bank = banks[size_t(bi)];
+    const auto& f = me.flight;
+    const game::Vec3 start = game::bank_world_start(f, bank);
+    const game::Lead l = aim_lead_for_bank(me, bi, tg, photon);
+    const game::Vec3 d = game::aim_mode_dir(start, game::bank_world_dir(f, bank), bank.arc, object_node_pos(me), {f.rot[2], f.rot[5], f.rot[8]}, l.reach);
+    // ray as in beam_hit_ship, against the target where the shot would meet it; starting point without the drift of a torpedo
+    const double way = std::hypot(l.point[0] - start[0], l.point[1] - start[1], l.point[2] - start[2]);
+    const auto& r = tg.flight.rot;
+    std::array<float, 3> o{}, dir{};
+    for (size_t k = 0; k < 3; ++k)
+        for (size_t c = 0; c < 3; ++c) { o[k] -= float(l.dir[c] * way * r[3 * c + k]); dir[k] += float(d[c] * r[3 * c + k]); }
+    const int shields = tg.power.find("Shields");
+    const bool on_shield = !tg.shield_model.polys.empty() && shields >= 0 && tg.power.res[size_t(shields)].online;
+    return game::ray_hit_polys(on_shield ? tg.shield_model : tg.model, o, dir).poly >= 0 ? 1 : 0;
+}
+
 int Engine::weapon_locked(int a, bool photon) const {
     if (a < 0 || size_t(a) >= ships_.size()) return 0;
     const ShipInst& me = ships_[size_t(a)];
@@ -1296,12 +1321,14 @@ int Engine::weapon_locked(int a, bool photon) const {
     const auto& banks = photon ? me.combat.photon_banks : me.combat.phaser_banks;
     std::vector<bool> online(banks.size());
     for (size_t k = 0; k < online.size(); ++k) online[k] = !banks[k].destroyed && weapon_bank_online(me, photon, int(k)) && !bank_res_detached(me, photon, int(k));
-    constexpr double kCharged = 1e299;   // loading time does not count, only "never loads" (1e300)
+    if (a == player_ && (photon ? me.combat.aim_photon : me.combat.aim_phaser)) return aim_mode_locked(a, photon, online);
     const bool fore = radar_facing_ != 1;
+    // as long as one bank is loaded, the next shot comes from the loaded ones, blind if none of them covers the target; otherwise all count
+    const double when = game::first_ready_bank(banks, double(now_), fore, online) >= 0 ? double(now_) : kAnyCharge;
     const std::vector<game::Vec3> pts = subtarget_points(a, t);
-    const game::BankAim ba = game::pick_bank_centered(banks, me.flight, pts, kCharged, fore, online);
+    const game::BankAim ba = game::pick_bank_centered(banks, me.flight, pts, when, fore, online);
     const game::Vec3 at = ba.bank >= 0 ? pts[size_t(ba.point)] : attack_point_world(t, me.flight.pos);
-    const int bi = ba.bank >= 0 ? ba.bank : game::pick_bank(banks, me.flight, at, kCharged, fore, online);
+    const int bi = ba.bank >= 0 ? ba.bank : game::pick_bank(banks, me.flight, at, when, fore, online);
     if (!photon && a == player_ && std::find(online.begin(), online.end(), true) != online.end() && side_mount(a, at, fore)) return ba.bank >= 0 ? 2 : 1;
     if (bi < 0) return 0;
     const auto& bank = banks[size_t(bi)];

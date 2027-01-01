@@ -125,13 +125,15 @@ struct Display::Impl {
         space.draw_model(*m, file.empty() ? file : library.path(file), double(game.remaster_view().now_ms % 12000u) / 12000.0 * 6.28318530718, field(engine::kItemPreview), h, game.display_ramp());
     }
 
+    PointerTurn pointer_turn;
     int pointer_x = 0, pointer_y = 0; uint32_t pointer_ms = 0;   // last movement
     void pointer(const engine::Engine& game, const Rect& area, int width, int w, int h) {
         const auto& p = game.external_pointer();
         if (p.x != pointer_x || p.y != pointer_y) { pointer_x = p.x; pointer_y = p.y; pointer_ms = game.clock_ms(); }
         // space pictures without a pointer; at the edge of the full screen HUD, where a click changes the view, only while it moves
         if (game.pointer_idle() || (game.hud_active() && game.clock_ms() - pointer_ms > 2000)) return;
-        if (p.visible) text.draw_pointer(pointer_graphic(p.name, p.frame), p.x + .5, p.y + .5, width, game.display_ramp(), area, w, h);
+        const auto roll = pointer_turn.update(pointer_roll(p.name, p.frame), game.clock_ms());
+        if (p.visible) text.draw_pointer(pointer_graphic(p.name, p.frame, roll), p.x + .5, p.y + .5, width, game.display_ramp(), area, w, h);
     }
     enum Click { kRadarClick = 1, kChaseClick, kHudClick, kBridgeClick };
     static engine::Engine::ExtraRegion radar_field() {   // dark area of the radar computer on the double console
@@ -148,6 +150,12 @@ struct Display::Impl {
         };
         return {radar_field(), edge(chase ? kBridgeClick : kChaseClick, true, chase ? "Mainview" : ""), edge(chase ? kHudClick : kBridgeClick, false, chase ? "" : "Mainview")};
     }
+    bool outside_wanted = false, shot_wanted = false;   // keys on the bridge: chase view at once, camera move after the travel through the main viewer
+    void start_shot(engine::Engine& game, const CameraShots::Frame& f) {
+        if (const std::string why = shots.start({}, -1, f, game.clock_ms()); !why.empty()) game.log_line("shot: " + why);
+    }
+    std::string hint; uint64_t hint_until = 0;          // answer to a key at the bottom right of the window
+    const std::string& corner_text(const std::string& corner) const { return SDL_GetTicks() < hint_until ? hint : corner; }
     void set_chase(engine::Engine& game, bool want) {
         chase.set_chase(want);
         game.save_display_value("chase", {want, 0});
@@ -183,12 +191,14 @@ struct Display::Impl {
         const int click = game.take_extra_click();
         if (click == kChaseClick || click == kHudClick) set_chase(game, click == kChaseClick);
         game.set_extra_regions(on ? mouse_fields(chase.chase()) : std::vector<engine::Engine::ExtraRegion>{});
-        if (click == kRadarClick) chase.start_outside();
+        if (click == kRadarClick || std::exchange(outside_wanted, false)) chase.start_outside();
         else if (f.active && passage.view() == Passage::View::Bridge) chase.set_chase(false);
         chase.update(s, f, game.clock_ms());
         const CameraShots::Frame sf = shot_frame(game, v, f);
         if (const auto r = game.take_shot_request())
             if (const std::string why = shots.start(r->name, r->second, sf, game.clock_ms()); !why.empty()) game.log_line("shot " + r->name + ": " + why);
+        if (shot_wanted && sf.active) { shot_wanted = false; start_shot(game, sf); }
+        if (!game.hud_active()) shot_wanted = false;
         shots.update(sf, game.clock_ms());
         show_zones(game);
         game.set_external_view(shots.view() ? shots.view() : chase.view());
@@ -511,7 +521,7 @@ void Display::draw(engine::Engine& game, const std::string& corner) {
     {
         const FrameBench::Span span("whole frame");
         p_->render(game, w, h);
-        p_->text.draw_corner(corner, !p_->on, w, h);
+        p_->text.draw_corner(p_->corner_text(corner), !p_->on, w, h);
     }
     {
         const FrameBench::Span span("waiting for buffer swap");
@@ -545,15 +555,17 @@ void Display::to_game(engine::Engine& game, float wx, float wy, int& x, int& y) 
 }
 
 void Display::toggle_chase(engine::Engine& game) {
+    if (p_->on && game.bridge_active()) { game.enter_hud(); p_->outside_wanted = true; return; }
     p_->set_chase(game, !p_->chase.chase());
 }
 
 void Display::start_shot(engine::Engine& game) {
     const int me = game.player();
     if (!p_->on || me < 0) return;
+    if (game.bridge_active()) { game.enter_hud(); p_->shot_wanted = true; return; }
     ChaseCamera::Frame f;
     f.active = game.hud_active();
-    if (const std::string why = p_->shots.start({}, -1, p_->shot_frame(game, game.remaster_view(), f), game.clock_ms()); !why.empty()) game.log_line("shot: " + why);
+    p_->start_shot(game, p_->shot_frame(game, game.remaster_view(), f));
 }
 void Display::toggle_models(engine::Engine& game) {
     if (!p_->on) return;
@@ -562,12 +574,17 @@ void Display::toggle_models(engine::Engine& game) {
         if (o.key == "bcmodels") {
             o.choice = !o.choice;
             game.save_display_value(o.key, {o.choice, o.amount});
+            const int lang = game.text_language();
+            p_->hint = p_->library.files().empty() ? port_text(engine::PortText::ItemsHint, lang)
+                                                   : port_text(engine::PortText::DisplayForeign, lang) + ": " + port_text(o.choice ? engine::PortText::ChoiceOn : engine::PortText::ChoiceOff, lang);
+            p_->hint = engine::KeyBindings::to_font_bytes(p_->hint);
+            p_->hint_until = SDL_GetTicks() + 4000;
             game.log_line(std::string("ship models: ") + (o.choice ? "Bridge Commander" : "original") + (p_->library.files().empty() ? " (none assigned, see SETTINGS, MODELS)" : ""));
         }
     game.set_display_options(options);
 }
 
-bool Display::stop_shot() { const bool was = p_->shots.running(); p_->shots.stop(); return was; }
+bool Display::stop_shot() { const bool was = p_->shots.running() || std::exchange(p_->shot_wanted, false); p_->shots.stop(); return was; }
 
 void Display::note_update(double ms) { bench().add("game tick", ms); }
 void Display::set_zoom(bool on) { p_->chase.set_zoom(on); }
@@ -580,7 +597,7 @@ formats::Rgba Display::screenshot(engine::Engine& game, const std::string& corne
     {
         const FrameBench::Span span("whole frame");
         p_->render(game, w, h);
-        p_->text.draw_corner(corner, !p_->on, w, h);
+        p_->text.draw_corner(p_->corner_text(corner), !p_->on, w, h);
     }
     p_->end_measure(game, w, h);
     formats::Rgba img{w, h, std::vector<uint8_t>(size_t(w) * size_t(h) * 4)};

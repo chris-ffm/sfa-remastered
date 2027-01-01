@@ -1295,7 +1295,21 @@ constexpr double kBadge = 44.0 / 407;   // frame height 44 original points: the 
 constexpr double kEmblem = .0865, kTipX = 5.9, kTipY = -153.2;   // drawing measure of the game pointer, tip of the sign
 }
 
-VectorGraphic pointer_graphic(const std::string& name, int frame) {
+std::optional<double> pointer_roll(const std::string& name, int frame) {
+    if (name == "cross" || std::any_of(std::begin(kPointers), std::end(kPointers), [&](const PointerSymbol& q) { return name == q.pointer; })) return {};
+    return name == "star1l" ? -90 : name == "star1r" ? 90 : name == "star1d" ? 180 : name == "default" ? -15.0 * frame : 0;
+}
+
+std::optional<double> PointerTurn::update(std::optional<double> target, uint32_t ms) {
+    constexpr double kTime = 50;   // ms: a quarter turn takes about 0.2 s
+    const double dt = ms - last_;
+    last_ = ms;
+    if (!target || !at_) return at_ = target;
+    const double rest = std::remainder(*target - *at_, 360.0) * std::exp(-dt / kTime);
+    return at_ = std::fabs(rest) < .5 ? *target : *target - rest;
+}
+
+VectorGraphic pointer_graphic(const std::string& name, int frame, std::optional<double> turned) {
     VectorGraphic g;
     if (name == "cross") { g.symbols.push_back(symbol("cross", 0, 0, 1, {255, 255, 255})); return g; }
     for (const PointerSymbol& q : kPointers)
@@ -1312,7 +1326,7 @@ VectorGraphic pointer_graphic(const std::string& name, int frame) {
             return g;
         }
     // sign of Starfleet: 24 positions anticlockwise (default.mdf) or a fixed one; the tip is the hotspot
-    const double roll = name == "star1l" ? -90 : name == "star1r" ? 90 : name == "star1d" ? 180 : name == "default" ? -15.0 * frame : 0;
+    const double roll = turned ? *turned : pointer_roll(name, frame).value_or(0);
     const double k = kEmblem, c = std::cos(roll * kPi / 180), s = std::sin(roll * kPi / 180);
     const double x = -(kTipX * c - kTipY * s) * k, y = -(kTipX * s + kTipY * c) * k;
     VectorSymbol ground = symbol("pointer_plate", x, y, k, {});

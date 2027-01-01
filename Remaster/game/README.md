@@ -4,7 +4,7 @@ A second way of drawing the game, built into `sfa-game` as the library `sfa_rema
 
 **Shift+F9** (or `--remaster`) switches between both views while the game is running, **Shift+F10** (or `--fullscreen`) switches full screen in both. It needs OpenGL 3.3; without it the game stays in the original view.
 
-**Unchanged:** gameplay, menus, stations, dialogs, films, flight times and damage. The bridge stays the original picture in 4:3, with the new 3D scene in its main viewer. There are two exceptions: the space station has its true size (your shots do nothing to a friendly one unless it is your target), and the option "side banks" (off by default) changes which phaser banks of your own ship fire.
+**Unchanged:** gameplay, menus, stations, dialogs, films, flight times and damage. The bridge stays the original picture in 4:3, with the new 3D scene in its main viewer. There are two exceptions: the space station has its true size (your shots do nothing to a friendly one unless it is your target; switching to the original with Shift+F9 gives it its old size at once), and the option "side banks" (off by default) changes which phaser banks of your own ship fire.
 
 ## What it changes
 
@@ -16,7 +16,7 @@ A second way of drawing the game, built into `sfa-game` as the library `sfa_rema
 
 ## Chase view and zoom
 
-In the full screen HUD **Shift+F3** switches between the view from the ship and the camera behind it. So does the mouse: in the HUD a click at the upper edge leads to the chase view and one at the lower edge to the bridge, in the chase view it is the other way round. The captain's log opens at the upper edge of the bridge view. While you hold **Y** (Z on English keyboards), the camera flies to the target until it fills the picture; when you let go, it flies back.
+In the full screen HUD **Shift+F3** switches between the view from the ship and the camera behind it; on the bridge it leads straight into the chase view. So does the mouse: in the HUD a click at the upper edge leads to the chase view and one at the lower edge to the bridge, in the chase view it is the other way round. The captain's log opens at the upper edge of the bridge view. While you hold **Y** (Z on English keyboards), the camera flies to the target until it fills the picture; when you let go, it flies back.
 
 Console (Shift+F12): `chase` shows all values, `chase NAME VALUE` sets and saves one, `chase reset` restores the defaults.
 
@@ -27,7 +27,7 @@ Console (Shift+F12): `chase` shows all values, `chase NAME VALUE` sets and saves
 | `turn`, `bank` | how far the ship turns and leans ahead in a curve |
 | `zoom` | size of the target in the zoom |
 
-`ring off|fade|stay` sets the rings around the target when a weapon has locked: none, fading after the lock (default) or staying.
+`ring off|fade|stay` sets the rings around the target when a weapon has locked: none, fading after the lock (default) or staying. A ring means that the next shot is aimed: a loaded bank covers the target, or in targeting mode the ship points at it. A dodging target far away can still be missed, as in the original.
 
 ## Ship models from Bridge Commander mods
 
@@ -37,9 +37,9 @@ You can import mods for *Star Trek: Bridge Commander* yourself: import the ZIP o
 
 Console `bench [seconds]` (default 10) measures as soon as the console is closed. Frame rate, frame intervals and the time per section on processor and graphics card are then in the console and the log. On macOS the graphics card delivers no times; there `bench 20 gpu` waits for it after every section, so the processor column contains its work. Picture changes wait for the screen (vsync); screens with 120 Hz and more get about 60 pictures per second.
 
-**Shift+F2** plays a camera move around the own ship, modelled on famous shots of the films and series. Two of them need a place: near a starbase, and behind a planet with the sun beside its edge. These zones appear on the radar as dashed gold circles, except on red alert; inside one the edge of the radar turns gold and Shift+F2 plays its move first, then the general ones in turn. Any key or click, yellow or red alert, a hit or a dialog ends it. During warp a short move plays by itself (`shot warp off` switches that off); the warp takes as long as before. Console: `shot NAME` plays one, `shot NAME SECOND` holds it, `shot` lists names and zones. Picture only, the game does not notice.
+**Shift+F2** plays a camera move around the own ship, modelled on famous shots of the films and series; on the bridge the view changes to the full screen HUD first. Two of them need a place: near a starbase, and behind a planet with the sun beside its edge. These zones appear on the radar as dashed gold circles, except on red alert; inside one the edge of the radar turns gold and Shift+F2 plays its move first, then the general ones in turn. Any key or click, yellow or red alert, a hit or a dialog ends it. During warp a short move plays by itself (`shot warp off` switches that off); the warp takes as long as before. Console: `shot NAME` plays one, `shot NAME SECOND` holds it, `shot` lists names and zones. Picture only, the game does not notice.
 
-**Shift+F4** switches between the imported and the original ship models during flight, like the option in the menu.
+**Shift+F4** switches between the imported and the original ship models during flight, like the option in the menu. A line at the bottom right names the choice, or says that no models have been added yet.
 
 Console `god` makes the own ship invulnerable, `god` again ends it (not in network games). `tp SYSTEM` moves the ship to another system, for example `tp alphaher`, which has a zone of the sunrise.
 

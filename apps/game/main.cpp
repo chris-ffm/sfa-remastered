@@ -469,16 +469,16 @@ int main(int argc, char** argv) {
                     // Shift+F2: camera move around the ship; any key ends it and does its usual work
                     if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && screen.remaster()) {
                         const engine::InputEvent in = input_of(e);
-                        const bool shot_key = in.scancode == SDL_SCANCODE_F2 && in.shift && !in.ctrl && !in.alt && !in.altgr && game->hud_active() && game->key_unused(in);
+                        const bool shot_key = in.scancode == SDL_SCANCODE_F2 && in.shift && !in.ctrl && !in.alt && !in.altgr && (game->hud_active() || game->bridge_active()) && game->key_unused(in);
                         const bool modifier = in.scancode >= SDL_SCANCODE_LCTRL && in.scancode <= SDL_SCANCODE_RGUI;
                         const bool was = !modifier && screen.stop_shot();
-                        if (shot_key) { if (!was) screen.start_shot(*game); continue; }
+                        if (shot_key) { if (!was) { if (game->bridge_active()) journal.event('V'); screen.start_shot(*game); } continue; }
                     }
                     // Shift+F3 and Y (German keyboard, otherwise Z): chase view and target zoom (while held) of the remaster in the full screen HUD while the keys are free
                     if (const engine::InputEvent in = input_of(e); e.type == SDL_EVENT_KEY_DOWN && screen.remaster() && !in.ctrl && !in.alt && !in.altgr &&
-                        (in.scancode == SDL_SCANCODE_F3 ? in.shift : in.scancode == SDL_SCANCODE_Z && !in.shift) && game->hud_active() && game->key_unused(in)) {
+                        (in.scancode == SDL_SCANCODE_F3 ? in.shift : in.scancode == SDL_SCANCODE_Z && !in.shift) && (game->hud_active() || (game->bridge_active() && in.scancode == SDL_SCANCODE_F3)) && game->key_unused(in)) {
                         if (e.key.repeat) continue;
-                        if (in.scancode == SDL_SCANCODE_F3) screen.toggle_chase(*game); else { screen.set_zoom(true); zoom_key = e.key.scancode; }
+                        if (in.scancode == SDL_SCANCODE_F3) { if (game->bridge_active()) journal.event('V'); screen.toggle_chase(*game); } else { screen.set_zoom(true); zoom_key = e.key.scancode; }
                         continue;
                     }
                     if (e.type == SDL_EVENT_KEY_UP || !e.key.repeat) deliver_key(e);
